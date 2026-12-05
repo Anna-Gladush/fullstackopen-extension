@@ -1,12 +1,17 @@
-import { Alert } from '@mui/material'
+import { Alert } from "@mui/material";
+import { useNotificationMessage } from "../storeNotification";
 
-const Notification = ({ message }) => {
-
+const Notification = () => {
+  const { message, type } = useNotificationMessage()
   return (
-    <Alert className='notfication' style={{ marginTop: 10, marginBottom: 10 }} severity={message.type}>
-      {message.description}
+    <Alert
+      className="notfication"
+      style={{ marginTop: 10, marginBottom: 10 }}
+      severity={type}
+    >
+      {message}
     </Alert>
-  )
-}
+  );
+};
 
-export default Notification
+export default Notification;

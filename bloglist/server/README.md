@@ -3,13 +3,13 @@
 ## ! Important !
 
 You should set in <code>.env</code>:
-- MONGODB_URI, 
-- TEST_MONGODB_URI, 
-- SECRET 
 
-
+- MONGODB_URI,
+- TEST_MONGODB_URI,
+- SECRET
 
 <!-- Link: <a href="">app</a> -->
+
 ## Project structure
 
 ```
@@ -34,7 +34,7 @@ You should set in <code>.env</code>:
 │   ├── config.js
 │   ├── list_helper.js
 │   ├── logger.js
-│   └── middleware.js  
+│   └── middleware.js
 ├── app.js
 ├── index.js
 ├── package-lock.json

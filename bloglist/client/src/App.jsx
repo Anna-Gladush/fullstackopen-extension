@@ -1,174 +1,211 @@
-import {
-  useState, useEffect
-  // , useRef
-} from 'react'
-import { Container, AppBar, Toolbar, Button } from '@mui/material'
-import { useMatch, useNavigate, Routes, Route, Link } from 'react-router-dom'
+import { useState, useEffect } from "react";
+import { Container, AppBar, Toolbar, Button } from "@mui/material";
+import { useMatch, useNavigate, Routes, Route, Link } from "react-router-dom";
 
-import Blogs from './components/Blogs'
-import Blog from './components/Blog'
-import blogService from './services/blogs'
-import Login from './components/Login'
-import loginService from './services/login'
-import CreateBlog from './components/CreateBlog'
-import Notification from './components/Notification'
-// import Toggable from './components/Toggable'
-
-const dummyMessage = {
-  type: null,
-  description: null
-}
-
+import Blogs from "./components/Blogs";
+import Blog from "./components/Blog";
+import blogService from "./services/blogs";
+import Login from "./components/Login";
+import loginService from "./services/login";
+import CreateBlog from "./components/CreateBlog";
+import Notification from "./components/Notification";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { useNotificationActions, useNotificationMessage } from "./storeNotification";
 const App = () => {
-  const [blogs, setBlogs] = useState([])
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [user, setUser] = useState(null)
-  const [message, setMessage] = useState(dummyMessage)
-  const navigate = useNavigate()
-  // const blogFormRef = useRef()
-
-  const messageFunction = (type, mes) => {
-    setMessage({ type, description: mes })
-    setTimeout(() => {
-      setMessage(dummyMessage)
-    }, 5000)
-  }
+  const [blogs, setBlogs] = useState([]);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+  const { setNotification } = useNotificationActions()
+  const { message } = useNotificationMessage()
 
   const handleLogin = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     try {
-      const user = await loginService.login({ username, password })
-      window.localStorage.setItem('loggedBlogUser', JSON.stringify(user))
+      const user = await loginService.login({ username, password });
+      window.localStorage.setItem("loggedBlogUser", JSON.stringify(user));
 
-      blogService.setToken(user.token)
-      setUser(user)
-      messageFunction('success', `Successfully logged in as ${username}`)
-      setUsername('')
-      setPassword('')
+      blogService.setToken(user.token);
+      setUser(user);
+      setNotification(`Successfully logged in as ${username}`, "success");
+      setUsername("");
+      setPassword("");
     } catch {
-      messageFunction('error', 'Wrong credentials')
+      setNotification("Wrong credentials", "error");
     }
-    navigate('/')
-  }
+    navigate("/");
+  };
 
   const handleLogout = () => {
-    window.localStorage.removeItem('loggedBlogUser')
-    const name = user.username
-    setUser(null)
-    blogService.setToken(null)
-    window.location.reload()
-    setMessage({ type: 'success', description: `${name} successfully logged out` })
-    navigate('/')
-  }
+    window.localStorage.removeItem("loggedBlogUser");
+    const name = user.username;
+    setUser(null);
+    blogService.setToken(null);
+    window.location.reload();
+    setNotification(`${name} successfully logged out`, "success");
+    navigate("/");
+  };
 
-  const addBlog = blogObject => {
-    // blogFormRef.current.toggleVisibility()
+  const addBlog = (blogObject) => {
     blogService
       .create(blogObject)
-      .then(returnedBlog => {
-        const id = returnedBlog.user
+      .then((returnedBlog) => {
+        const id = returnedBlog.user;
         returnedBlog.user = {
           id,
           username: user.username,
-          name: user.name
-        }
-        setBlogs(blogs.concat(returnedBlog))
-        messageFunction('success', `a new blog ${returnedBlog.title} by ${returnedBlog.author} added`)
+          name: user.name,
+        };
+        setBlogs(blogs.concat(returnedBlog));
+        setNotification(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`, "success");
       })
-      .catch(err => messageFunction('error', err.response.data.error))
-    navigate('/')
-
-  }
+      .catch((err) => setNotification(err.response.data.error, "error"));
+    navigate("/");
+  };
 
   const updateLikes = async (id) => {
-    const blogToUpdate = await blogService.getOne(id)
-    blogToUpdate.likes = blogToUpdate.likes + 1
+    const blogToUpdate = await blogService.getOne(id);
+    blogToUpdate.likes = blogToUpdate.likes + 1;
 
     blogService
       .update(id, blogToUpdate)
-      .catch(err => messageFunction('error', err.response.data.error))
+      .catch((err) => setNotification(err.response.data.error, "error"));
 
-    const blogsNew = blogs.map(blog => {
-      blog.likes = blog.id === id ? blog.likes + 1 : blog.likes
-      return blog
-    })
-    setBlogs(blogsNew.sort((a, b) => b.likes - a.likes))
-  }
+    const blogsNew = blogs.map((blog) => {
+      blog.likes = blog.id === id ? blog.likes + 1 : blog.likes;
+      return blog;
+    });
+    setBlogs(blogsNew.sort((a, b) => b.likes - a.likes));
+  };
 
   const handleRemove = async (id) => {
-    const blogToDelete = blogs.filter(blog => blog.id === id)
-    console.log(blogToDelete)
+    const blogToDelete = blogs.filter((blog) => blog.id === id);
+    console.log(blogToDelete);
     if (window.confirm(`Remove blog: ${blogToDelete[0].title}?`)) {
       await blogService
         .remove(id)
         .then(() => {
-          messageFunction('success', `Blog ${blogToDelete.title} is successfully removed`)
-          const updatedBlogs = blogs.filter(blog => blog.id !== id)
-          setBlogs(updatedBlogs.sort((a, b) => b.likes - a.likes))
-        }
-        )
-        .catch(err => messageFunction('error', err.response.data.error))
+          setNotification(`Blog ${blogToDelete.title} is successfully removed`, "success");
+          const updatedBlogs = blogs.filter((blog) => blog.id !== id);
+          setBlogs(updatedBlogs.sort((a, b) => b.likes - a.likes));
+        })
+        .catch((err) => setNotification(err.response.data.error, "error"));
     }
-    navigate('/')
-  }
+    navigate("/");
+  };
 
-  const match = useMatch('/blogs/:id')
-  const blog = match ? blogs.find(blog => blog.id === match.params.id) : null
+  const match = useMatch("/blogs/:id");
+  const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
   const hoverStyle = {
-    '&:hover': { bgcolor: 'rgba(255,255,255,0.3)' }
-  }
+    "&:hover": { bgcolor: "rgba(255,255,255,0.3)" },
+  };
 
   useEffect(() => {
-    const loggedInUser = window.localStorage.getItem('loggedBlogUser')
+    const loggedInUser = window.localStorage.getItem("loggedBlogUser");
     if (loggedInUser) {
-      const user = JSON.parse(loggedInUser)
-      setUser(user)
-      blogService.setToken(user.token)
+      const user = JSON.parse(loggedInUser);
+      setUser(user);
+      blogService.setToken(user.token);
     }
-  }, [])
+  }, []);
 
   useEffect(() => {
-    blogService.getAll().then(blogs =>
-      setBlogs(blogs)
-    )
-  }, [])
+    blogService.getAll().then((blogs) => setBlogs(blogs));
+  }, []);
 
   return (
     <Container>
-      <AppBar position='static'>
-        <Toolbar style={{ display: 'flex', justifyContent: 'space-between' }}>
+      <AppBar position="static">
+        <Toolbar style={{ display: "flex", justifyContent: "space-between" }}>
           <h1>Blog App</h1>
           <div>
-            <Button color='inherit' component={Link} to='/' sx={hoverStyle}>
+            <Button color="inherit" component={Link} to="/" sx={hoverStyle}>
               blogs
             </Button>
-            {user && <Button color='inherit' component={Link} to='/create' sx={hoverStyle}>
-              new blog
-            </Button>}
-            {!user ?
-              <Button color='inherit' component={Link} to='/login' sx={hoverStyle}>
+            {user && (
+              <Button
+                color="inherit"
+                component={Link}
+                to="/create"
+                sx={hoverStyle}
+              >
+                new blog
+              </Button>
+            )}
+            {!user ? (
+              <Button
+                color="inherit"
+                component={Link}
+                to="/login"
+                sx={hoverStyle}
+              >
                 login
               </Button>
-              :
-              <Button color='inherit' onClick={handleLogout} sx={hoverStyle}>
+            ) : (
+              <Button color="inherit" onClick={handleLogout} sx={hoverStyle}>
                 logout
-              </Button>}
+              </Button>
+            )}
           </div>
         </Toolbar>
       </AppBar>
       <div>
-        {message.type && <Notification message={message} />}
+        {message && <Notification />}
         <Routes>
-          <Route></Route>
-          <Route path="/" element={<Blogs blogs={blogs} updateLikes={updateLikes} handleRemove={handleRemove} user={user ? user.name : ''} />} />
-          <Route path="/blogs/:id" element={<Blog blog={blog} updateLikes={updateLikes} handleRemove={handleRemove} user={user ? user.name : ''} />} />
-          <Route path="/create" element={<CreateBlog createBlog={addBlog} />} />
-          <Route path="/login" element={<Login username={username} password={password} setUsername={setUsername} setPassword={setPassword} handleLogin={handleLogin} />} />
+          <Route
+            path="/"
+            element={
+              <ErrorBoundary>
+                <Blogs
+                  blogs={blogs}
+                  updateLikes={updateLikes}
+                  handleRemove={handleRemove}
+                  user={user ? user.name : ""}
+                />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/blogs/:id"
+            element={
+              <ErrorBoundary>
+                <Blog
+                  blog={blog}
+                  updateLikes={updateLikes}
+                  handleRemove={handleRemove}
+                  user={user ? user.name : ""}
+                />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/create"
+            element={
+              <ErrorBoundary>
+                <CreateBlog createBlog={addBlog} />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/login"
+            element={
+              <ErrorBoundary>
+                <Login
+                  username={username}
+                  password={password}
+                  setUsername={setUsername}
+                  setPassword={setPassword}
+                  handleLogin={handleLogin}
+                />
+              </ErrorBoundary>
+            }
+          />
+          <Route path="*" element={<h2>404 - Page not found</h2>} />
         </Routes>
       </div>
     </Container>
-  )
-}
+  );
+};
 
-export default App
+export default App;

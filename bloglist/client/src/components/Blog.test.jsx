@@ -1,22 +1,29 @@
-import { render, screen } from '@testing-library/react'
-import userEvent from '@testing-library/user-event'
-import Blog from './Blog'
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import Blog from "./Blog";
 
-describe('<Blog>', () => {
-  describe('unauthorized', () => {
+describe("<Blog>", () => {
+  describe("unauthorized", () => {
     beforeEach(() => {
       const blog = {
-        _id: '5a422a851b54a676234d17f7',
-        title: 'React patterns',
-        author: 'Michael Chan',
-        user: 'mchan',
-        url: 'https://reactpatterns.com/',
+        _id: "5a422a851b54a676234d17f7",
+        title: "React patterns",
+        author: "Michael Chan",
+        user: "mchan",
+        url: "https://reactpatterns.com/",
         likes: 7,
-        __v: 0
-      }
+        __v: 0,
+      };
 
-      render(<Blog blog={blog} handleRemove={() => console.log('removed')} updateLikes={() => console.log('removed')} user={''} />)
-    })
+      render(
+        <Blog
+          blog={blog}
+          handleRemove={() => console.log("removed")}
+          updateLikes={() => console.log("removed")}
+          user={""}
+        />,
+      );
+    });
 
     // test('renders title and author of the blog, but doesn\'t render URL or likes by default', () => {
     //   const title = screen.getByText('React patterns', { exact: false })
@@ -30,13 +37,14 @@ describe('<Blog>', () => {
     //   expect(likes).toBeNull()
     // })
 
-    test('blog\'s URL and number of likes are shown when the button controlling the shown details has been clicked', async () => {
-
-      const url = screen.queryByText('https://reactpatterns.com/', { exact: false })
-      const likes = screen.queryByText('7', { exact: false })
-      expect(url).toBeDefined()
-      expect(likes).toBeDefined()
-    })
+    test("blog's URL and number of likes are shown when the button controlling the shown details has been clicked", async () => {
+      const url = screen.queryByText("https://reactpatterns.com/", {
+        exact: false,
+      });
+      const likes = screen.queryByText("7", { exact: false });
+      expect(url).toBeDefined();
+      expect(likes).toBeDefined();
+    });
 
     // test('toggled content can be closed', async () => {
     //   const user = userEvent.setup()
@@ -50,75 +58,94 @@ describe('<Blog>', () => {
     //   expect(likes).toBeNull()
     // })
 
-    test('removed button is not shown, and like button is disabled', async () => {
+    test("removed button is not shown, and like button is disabled", async () => {
+      expect(screen.getByRole("button", { name: "like" })).toBeDisabled();
+      expect(screen.queryByText("remove")).toBeNull();
+    });
+  });
 
-      expect(screen.getByRole('button', { name: 'like' })).toBeDisabled()
-      expect(screen.queryByText('remove')).toBeNull()
-    })
-  })
-
-  describe('authorized, but not the blog creator', () => {
-    test('removed button is not shown, but like button is abled', async () => {
+  describe("authorized, but not the blog creator", () => {
+    test("removed button is not shown, but like button is abled", async () => {
       const blog = {
-        _id: '5a422a851b54a676234d17f7',
-        title: 'React patterns',
-        author: 'Michael Chan',
-        user: 'mchan',
-        url: 'https://reactpatterns.com/',
+        _id: "5a422a851b54a676234d17f7",
+        title: "React patterns",
+        author: "Michael Chan",
+        user: "mchan",
+        url: "https://reactpatterns.com/",
         likes: 7,
-        __v: 0
-      }
+        __v: 0,
+      };
 
-      const mockLikeFunction = vi.fn()
-      render(<Blog blog={blog} handleRemove={() => console.log('removed')} updateLikes={mockLikeFunction} user={'killian'} />)
+      const mockLikeFunction = vi.fn();
+      render(
+        <Blog
+          blog={blog}
+          handleRemove={() => console.log("removed")}
+          updateLikes={mockLikeFunction}
+          user={"killian"}
+        />,
+      );
 
-      expect(screen.getByRole('button', { name: 'like' })).not.toBeDisabled()
-      expect(screen.queryByText('remove')).toBeNull()
-    })
+      expect(screen.getByRole("button", { name: "like" })).not.toBeDisabled();
+      expect(screen.queryByText("remove")).toBeNull();
+    });
 
-    test('if the like button is clicked twice, the event handler the component received as props is called twice', async () => {
+    test("if the like button is clicked twice, the event handler the component received as props is called twice", async () => {
       const blog = {
-        _id: '5a422a851b54a676234d17f7',
-        title: 'React patterns',
-        author: 'Michael Chan',
-        user: 'mchan',
-        url: 'https://reactpatterns.com/',
+        _id: "5a422a851b54a676234d17f7",
+        title: "React patterns",
+        author: "Michael Chan",
+        user: "mchan",
+        url: "https://reactpatterns.com/",
         likes: 7,
-        __v: 0
-      }
+        __v: 0,
+      };
 
-      const mockLikeFunction = vi.fn()
-      render(<Blog blog={blog} handleRemove={() => console.log('removed')} updateLikes={mockLikeFunction} user={'killian'} />)
+      const mockLikeFunction = vi.fn();
+      render(
+        <Blog
+          blog={blog}
+          handleRemove={() => console.log("removed")}
+          updateLikes={mockLikeFunction}
+          user={"killian"}
+        />,
+      );
 
-      const user = userEvent.setup()
+      const user = userEvent.setup();
       // screen.debug()
 
-      const btn = screen.getByRole('button', { name: 'like' })
-      await user.click(btn)
-      await user.click(btn)
+      const btn = screen.getByRole("button", { name: "like" });
+      await user.click(btn);
+      await user.click(btn);
 
-      expect(mockLikeFunction.mock.calls).toHaveLength(2)
-    })
-  })
+      expect(mockLikeFunction.mock.calls).toHaveLength(2);
+    });
+  });
 
-  describe('user is authorized, and is an author of a blog', () => {
-    test('like and remove button are shown', async () => {
+  describe("user is authorized, and is an author of a blog", () => {
+    test("like and remove button are shown", async () => {
       const blog = {
-        _id: '5a422a851b54a676234d17f7',
-        title: 'React patterns',
-        author: 'Michael Chan',
-        user: 'mchan',
-        url: 'https://reactpatterns.com/',
+        _id: "5a422a851b54a676234d17f7",
+        title: "React patterns",
+        author: "Michael Chan",
+        user: "mchan",
+        url: "https://reactpatterns.com/",
         likes: 7,
-        __v: 0
-      }
+        __v: 0,
+      };
 
-      const mockLikeFunction = vi.fn()
-      render(<Blog blog={blog} handleRemove={() => console.log('removed')} updateLikes={mockLikeFunction} user={'mchan'} />)
+      const mockLikeFunction = vi.fn();
+      render(
+        <Blog
+          blog={blog}
+          handleRemove={() => console.log("removed")}
+          updateLikes={mockLikeFunction}
+          user={"mchan"}
+        />,
+      );
 
-      expect(screen.getByRole('button', { name: 'like' })).not.toBeDisabled()
-      expect(screen.queryByText('remove')).toBeDefined()
-    })
-  })
-
-})
+      expect(screen.getByRole("button", { name: "like" })).not.toBeDisabled();
+      expect(screen.queryByText("remove")).toBeDefined();
+    });
+  });
+});
