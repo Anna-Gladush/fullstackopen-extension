@@ -9,7 +9,6 @@ const useBlogStore = create((set, get) => ({
       await blogService
         .getAll()
         .then(blogs => {
-          console.log(blogs)
           set(() => ({ blogs }))}
         )
     },

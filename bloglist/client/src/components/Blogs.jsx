@@ -4,11 +4,11 @@ import { useBlogList, useBlogActions } from "../store/storeBlogs";
 const Blogs = () => {
   const blogs = useBlogList()
   const { initialize } = useBlogActions()
-  console.log(blogs)
+
   useEffect(() => {
     initialize()
-    console.log('initialized')
   }, [initialize]);
+
   return (
     <div>
       <h2>blogs</h2>

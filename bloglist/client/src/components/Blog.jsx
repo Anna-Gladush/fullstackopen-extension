@@ -8,16 +8,16 @@ import {
 } from "@mui/material";
 import { useNavigate, useParams } from "react-router-dom";
 import { useBlogActions, useBlogList } from "../store/storeBlogs";
-
-const Blog = ({ user }) => {
+import { useUserValue } from "../store/storeUser";
+const Blog = () => {
   const { likeBlog, removeBlog } = useBlogActions()
   const blogs = useBlogList()
-  const navigate = useNavigate()
+  const user = useUserValue();
 
+  const navigate = useNavigate()
   const id = useParams().id
   const blog = blogs.find(b => b.id === id)
 
-  console.log(blog.user.name, blog)
   const handleRemove = async (id) => {
     removeBlog(id)
     navigate("/");
@@ -55,12 +55,12 @@ const Blog = ({ user }) => {
         </Typography>
         <Button
           onClick={() => likeBlog(blog.id)}
-          disabled={user === "" ? true : false}
+          disabled={!user}
           variant="outlined"
         >
           like
         </Button>
-        {user === blog.user.name && (
+        {user.name === blog.user.name && (
           <Button
             onClick={() => handleRemove(blog.id)}
             variant="outlined"
