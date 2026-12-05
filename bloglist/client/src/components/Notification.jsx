@@ -1,5 +1,5 @@
 import { Alert } from "@mui/material";
-import { useNotificationMessage } from "../storeNotification";
+import { useNotificationMessage } from "../store/storeNotification";
 
 const Notification = () => {
   const { message, type } = useNotificationMessage()

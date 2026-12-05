@@ -1,6 +1,6 @@
 import { create } from "zustand"
 
-const useNotificationStore = create((set) => ({
+export const useNotificationStore = create((set) => ({
   notification: {
     message: null,
     type: null

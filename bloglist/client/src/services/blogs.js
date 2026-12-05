@@ -1,4 +1,3 @@
-import axios from "axios";
 const baseUrl = "/api/blogs";
 
 let token = null;
@@ -8,45 +7,56 @@ const setToken = (newToken) => {
 };
 
 const getAll = async () => {
-  const response = await axios.get(baseUrl);
-  return response.data;
-};
+  const response = await fetch(baseUrl);
 
-const getOne = async (id) => {
-  const response = await axios.get(`${baseUrl}/${id}`);
-  return response.data;
+  if (!response.ok) {
+    throw new Error('Failed to fetch blogs')
+  }
+
+  return await response.json();
 };
 
 const create = async (newBlog) => {
-  const config = {
+  const response = await fetch(baseUrl, {
+    method: 'POST',
     headers: {
-      Authorization: token,
+      'Content-Type': 'application/json',
+      'Authorization': token,
     },
-  };
-
-  const response = await axios.post(baseUrl, newBlog, config);
-  return response.data;
+    body: JSON.stringify(newBlog)
+  });
+  if (!response.ok) {
+    throw new Error('Failed to create blog')
+  }
+  return await response.json();
 };
 
 const update = async (id, blogUpdated) => {
-  const config = {
+  const response = await fetch(`${baseUrl}/${id}`,  {
+    method: 'PUT',
     headers: {
-      Authorization: token,
+      'Content-Type': 'application/json',
+      'Authorization': token,
     },
-  };
-
-  const response = await axios.put(`${baseUrl}/${id}`, blogUpdated, config);
-  return response.data;
+    body: JSON.stringify(blogUpdated)
+  });
+  if (!response.ok) {
+    throw new Error('Failed to update blog')
+  }
+  return await response.json();
 };
 
 const remove = async (id) => {
-  const config = {
+  const response = await fetch(`${baseUrl}/${id}`, {
+    method: 'DELETE',
     headers: {
-      Authorization: token,
-    },
-  };
-  const response = await axios.delete(`${baseUrl}/${id}`, config);
+      'Authorization': token,
+    }
+  });
+    if (!response.ok) {
+    throw new Error('Failed to delete blog')
+  }
   return response.status;
 };
 
-export default { getAll, getOne, create, update, remove, setToken };
+export default { getAll, create, update, remove, setToken };

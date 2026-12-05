@@ -6,8 +6,23 @@ import {
   Typography,
   Link,
 } from "@mui/material";
+import { useNavigate, useParams } from "react-router-dom";
+import { useBlogActions, useBlogList } from "../store/storeBlogs";
 
-const Blog = ({ blog, handleRemove, updateLikes, user }) => {
+const Blog = ({ user }) => {
+  const { likeBlog, removeBlog } = useBlogActions()
+  const blogs = useBlogList()
+  const navigate = useNavigate()
+
+  const id = useParams().id
+  const blog = blogs.find(b => b.id === id)
+
+  console.log(blog.user.name, blog)
+  const handleRemove = async (id) => {
+    removeBlog(id)
+    navigate("/");
+  };
+
   if (!blog) {
     return null;
   }
@@ -39,7 +54,7 @@ const Blog = ({ blog, handleRemove, updateLikes, user }) => {
           {blog.likes} {blog.likes === 1 ? "like" : "likes"}
         </Typography>
         <Button
-          onClick={() => updateLikes(blog.id)}
+          onClick={() => likeBlog(blog.id)}
           disabled={user === "" ? true : false}
           variant="outlined"
         >

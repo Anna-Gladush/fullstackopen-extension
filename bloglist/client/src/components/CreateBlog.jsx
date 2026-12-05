@@ -1,12 +1,16 @@
 import { useState } from "react";
 import { TextField, Button } from "@mui/material";
+import { useBlogActions } from "../store/storeBlogs";
+import { useNavigate } from "react-router-dom"
 
-const CreateBlog = ({ createBlog }) => {
+const CreateBlog = () => {
+  const { createBlog } = useBlogActions()
   const [newBlog, setNewBlog] = useState({
     title: "",
     author: "",
     url: "",
   });
+  const navigate = useNavigate()
 
   const addBlog = (e) => {
     e.preventDefault();
@@ -17,6 +21,7 @@ const CreateBlog = ({ createBlog }) => {
       author: "",
       url: "",
     });
+    navigate("/");
   };
 
   const handleInputChange = (e, key) => {

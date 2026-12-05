@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Container, AppBar, Toolbar, Button } from "@mui/material";
-import { useMatch, useNavigate, Routes, Route, Link } from "react-router-dom";
+import { useNavigate, Routes, Route, Link } from "react-router-dom";
 
 import Blogs from "./components/Blogs";
 import Blog from "./components/Blog";
@@ -10,15 +10,17 @@ import loginService from "./services/login";
 import CreateBlog from "./components/CreateBlog";
 import Notification from "./components/Notification";
 import ErrorBoundary from "./components/ErrorBoundary";
-import { useNotificationActions, useNotificationMessage } from "./storeNotification";
+
+import { useNotificationMessage, useNotificationActions } from "./store/storeNotification";
+
 const App = () => {
-  const [blogs, setBlogs] = useState([]);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(null);
   const navigate = useNavigate();
-  const { setNotification } = useNotificationActions()
+
   const { message } = useNotificationMessage()
+  const { setNotification } = useNotificationActions()
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -47,56 +49,6 @@ const App = () => {
     navigate("/");
   };
 
-  const addBlog = (blogObject) => {
-    blogService
-      .create(blogObject)
-      .then((returnedBlog) => {
-        const id = returnedBlog.user;
-        returnedBlog.user = {
-          id,
-          username: user.username,
-          name: user.name,
-        };
-        setBlogs(blogs.concat(returnedBlog));
-        setNotification(`a new blog ${returnedBlog.title} by ${returnedBlog.author} added`, "success");
-      })
-      .catch((err) => setNotification(err.response.data.error, "error"));
-    navigate("/");
-  };
-
-  const updateLikes = async (id) => {
-    const blogToUpdate = await blogService.getOne(id);
-    blogToUpdate.likes = blogToUpdate.likes + 1;
-
-    blogService
-      .update(id, blogToUpdate)
-      .catch((err) => setNotification(err.response.data.error, "error"));
-
-    const blogsNew = blogs.map((blog) => {
-      blog.likes = blog.id === id ? blog.likes + 1 : blog.likes;
-      return blog;
-    });
-    setBlogs(blogsNew.sort((a, b) => b.likes - a.likes));
-  };
-
-  const handleRemove = async (id) => {
-    const blogToDelete = blogs.filter((blog) => blog.id === id);
-    console.log(blogToDelete);
-    if (window.confirm(`Remove blog: ${blogToDelete[0].title}?`)) {
-      await blogService
-        .remove(id)
-        .then(() => {
-          setNotification(`Blog ${blogToDelete.title} is successfully removed`, "success");
-          const updatedBlogs = blogs.filter((blog) => blog.id !== id);
-          setBlogs(updatedBlogs.sort((a, b) => b.likes - a.likes));
-        })
-        .catch((err) => setNotification(err.response.data.error, "error"));
-    }
-    navigate("/");
-  };
-
-  const match = useMatch("/blogs/:id");
-  const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
   const hoverStyle = {
     "&:hover": { bgcolor: "rgba(255,255,255,0.3)" },
   };
@@ -108,10 +60,6 @@ const App = () => {
       setUser(user);
       blogService.setToken(user.token);
     }
-  }, []);
-
-  useEffect(() => {
-    blogService.getAll().then((blogs) => setBlogs(blogs));
   }, []);
 
   return (
@@ -157,12 +105,7 @@ const App = () => {
             path="/"
             element={
               <ErrorBoundary>
-                <Blogs
-                  blogs={blogs}
-                  updateLikes={updateLikes}
-                  handleRemove={handleRemove}
-                  user={user ? user.name : ""}
-                />
+                <Blogs />
               </ErrorBoundary>
             }
           />
@@ -170,12 +113,7 @@ const App = () => {
             path="/blogs/:id"
             element={
               <ErrorBoundary>
-                <Blog
-                  blog={blog}
-                  updateLikes={updateLikes}
-                  handleRemove={handleRemove}
-                  user={user ? user.name : ""}
-                />
+                <Blog user={user ? user.name : ""} />
               </ErrorBoundary>
             }
           />
@@ -183,7 +121,7 @@ const App = () => {
             path="/create"
             element={
               <ErrorBoundary>
-                <CreateBlog createBlog={addBlog} />
+                <CreateBlog />
               </ErrorBoundary>
             }
           />
