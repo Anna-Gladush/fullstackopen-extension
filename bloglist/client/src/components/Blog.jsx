@@ -26,7 +26,7 @@ const Blog = () => {
   };
 
   if (!blog) {
-    return null;
+    throw new Error('No blog with this id');
   }
 
   return (
