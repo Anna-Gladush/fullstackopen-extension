@@ -44,11 +44,9 @@ const useBlogStore = create((set, get) => ({
         .catch(err => useNotificationStore.getState().actions.setNotification(err.response.data.error, "error"))
     },
     comment: async (id, content) => {
-      await commentService
-        .leaveAComment(id, content)
-        .then(b => {
-          set((state) => ({ blogs: state.blogs.map(currBlog => currBlog.id === id ? b : currBlog )}))
-        })
+      const blogWithComment = await commentService.leaveAComment(id, content)
+      
+      set((state) => ({ blogs: state.blogs.map(blog => blog.id === id ? blogWithComment : blog )}))
     }
   }
 }))

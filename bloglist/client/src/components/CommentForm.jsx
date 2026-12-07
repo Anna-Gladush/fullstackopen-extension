@@ -8,11 +8,15 @@ const CommentForm = () => {
   const { comment: createComment } = useBlogActions()
   const id = useParams().id
 
-  const handleComment = (e) => {
+  const handleComment = async (e) => {
     e.preventDefault()
     if (comment === "") return
-    createComment(id, comment)
-    setComment('')
+    try {
+      await createComment(id, comment)
+      setComment('')
+    } catch (err) {
+      console.error(err.message)
+    }
   }
   return (
     <form onSubmit={handleComment} style={{ display: 'flex', alignItems: 'center', gap: 30 }}>
