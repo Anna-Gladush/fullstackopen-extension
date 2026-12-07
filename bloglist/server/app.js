@@ -1,23 +1,13 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const path = require("path");
 // Util
-const config = require("./utils/config");
 const middleware = require("./utils/middleware");
-const logger = require("./utils/logger");
 // Routers
 const blogsRouter = require("./controllers/blogs");
 const usersRouter = require("./controllers/users");
 const loginRouter = require("./controllers/login");
 
-mongoose
-  .connect(config.MONGODB_URI, { family: 4 })
-  .then(() => {
-    logger.info("connected to MongoDB");
-  })
-  .catch((error) => {
-    logger.error("error connection to MongoDB:", error.message);
-  });
+
 
 const app = express();
 app.use(express.json());
