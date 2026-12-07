@@ -16,14 +16,16 @@ export default defineConfig({
     {
       command: 'npm run start:test',
       cwd: '../bloglist/server',
-      url: 'http://localhost:3001/api/blogs',
+      url: 'http://localhost:3003/api/blogs',
       reuseExistingServer: !process.env.CI,
+      timeout: 30000,
     },
     {
       command: 'npm run dev',
       cwd: '../bloglist/client',
       url: 'http://localhost:5173',
       reuseExistingServer: !process.env.CI,
+      timeout: 30000,
     },
   ],
 })
