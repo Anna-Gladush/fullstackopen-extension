@@ -1,6 +1,7 @@
 import { create } from "zustand"
 import loginService from "../services/login"
 import blogService from "../services/blogs"
+import userService from "../services/users"
 import { useNotificationStore } from "./storeNotification"
 
 const useUserStore = create((set, get) => ({
@@ -35,5 +36,18 @@ const useUserStore = create((set, get) => ({
   }
 }))
 
+const useUserListStore = create((set) => ({
+  users: [],
+  initialize: async () => {
+    await userService.getAll()
+      .then(list => { 
+      console.log(list)
+      set(() => ({ users: list}))
+      })
+      .catch(err => useNotificationStore.getState().actions.setNotification(err))}
+}))
+
 export const useUserValue = () => useUserStore(state => state.user)
 export const useUserActions = () => useUserStore(state => state.actions)
+export const useUserList = () => useUserListStore(state => state.users)
+export const useGetUserList = () => useUserListStore(state => state.initialize)

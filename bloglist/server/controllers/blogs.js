@@ -16,6 +16,18 @@ blogsRouter.get("/:id", async (req, res) => {
   }
 });
 
+blogsRouter.post("/:id/comments", async (req, res) => {
+  const { comment } = req.body
+  const blog = await Blog.findById(req.params.id);
+  if (!blog.comments) {
+    blog.comments = []
+  }
+  blog.comments = blog.comments.concat(comment)
+  await blog.save(blog);
+
+  res.status(201).json(blog);
+});
+
 blogsRouter.post("/", userExtractor, async (req, res) => {
   const body = req.body;
 
@@ -31,6 +43,7 @@ blogsRouter.post("/", userExtractor, async (req, res) => {
     url: body.url,
     likes: body.likes || 0,
     user: user.id,
+    comments: []
   });
 
   const savedBlog = await blog.save();

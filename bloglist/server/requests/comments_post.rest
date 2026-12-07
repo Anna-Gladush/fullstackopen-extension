@@ -1,0 +1,6 @@
+POST http://localhost:3003/api/blogs/6ae0aea8b6f23d78c8f8d2b0/comments
+Content-Type: application/json
+
+{
+  "comment": "very good article!"
+}

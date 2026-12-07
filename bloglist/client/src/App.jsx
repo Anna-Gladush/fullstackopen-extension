@@ -8,6 +8,8 @@ import Login from "./components/Login";
 import CreateBlog from "./components/CreateBlog";
 import Notification from "./components/Notification";
 import ErrorBoundary from "./components/ErrorBoundary";
+import Users from "./components/Users"
+import User from "./components/User"
 
 import { useNotificationMessage } from "./store/storeNotification";
 import { useUserActions, useUserValue } from "./store/storeUser";
@@ -41,6 +43,9 @@ const App = () => {
           <div>
             <Button color="inherit" component={Link} to="/" sx={hoverStyle}>
               blogs
+            </Button>
+            <Button color="inherit" component={Link} to="/users" sx={hoverStyle}>
+              users
             </Button>
             {user && (
               <Button
@@ -81,10 +86,34 @@ const App = () => {
             }
           />
           <Route
+            path="/users"
+            element={
+              <ErrorBoundary>
+                <Users />
+              </ErrorBoundary>
+            }
+          />
+          <Route
             path="/blogs/:id"
             element={
               <ErrorBoundary>
                 <Blog />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/users"
+            element={
+              <ErrorBoundary>
+                <Users />
+              </ErrorBoundary>
+            }
+          />
+          <Route
+            path="/users/:id"
+            element={
+              <ErrorBoundary>
+                <User />
               </ErrorBoundary>
             }
           />

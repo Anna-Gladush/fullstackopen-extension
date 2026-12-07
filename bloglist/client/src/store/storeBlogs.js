@@ -1,5 +1,6 @@
 import { create } from "zustand"
 import blogService from "../services/blogs"
+import commentService from "../services/comments"
 import { useNotificationStore } from "../store/storeNotification"
 
 const useBlogStore = create((set, get) => ({
@@ -42,6 +43,13 @@ const useBlogStore = create((set, get) => ({
         })
         .catch(err => useNotificationStore.getState().actions.setNotification(err.response.data.error, "error"))
     },
+    comment: async (id, content) => {
+      await commentService
+        .leaveAComment(id, content)
+        .then(b => {
+          set((state) => ({ blogs: state.blogs.map(currBlog => currBlog.id === id ? b : currBlog )}))
+        })
+    }
   }
 }))
 
