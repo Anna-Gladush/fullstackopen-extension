@@ -34,8 +34,12 @@ const App = () => {
   };
 
   useEffect(() => {
-    userIsLoggedIn()
-    initialize()
+    const initializeApp = async () => {
+      await userIsLoggedIn()
+      await initialize()
+    }
+
+    initializeApp()
   }, [userIsLoggedIn, initialize]);
 
   return (
