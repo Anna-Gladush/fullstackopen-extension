@@ -13,11 +13,13 @@ import User from "./components/User"
 
 import { useNotificationMessage } from "./store/storeNotification";
 import { useUserActions, useUserValue } from "./store/storeUser";
+import { useBlogActions } from "./store/storeBlogs";
 
 const App = () => {
 
   const user = useUserValue();
   const navigate = useNavigate();
+  const { initialize } = useBlogActions()
 
   const { message } = useNotificationMessage()
   const { logout, userIsLoggedIn } = useUserActions()
@@ -33,7 +35,8 @@ const App = () => {
 
   useEffect(() => {
     userIsLoggedIn()
-  }, [userIsLoggedIn]);
+    initialize()
+  }, [userIsLoggedIn, initialize]);
 
   return (
     <Container>

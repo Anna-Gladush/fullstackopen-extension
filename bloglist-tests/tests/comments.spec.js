@@ -43,7 +43,7 @@ test.describe('Comments', () => {
 
     await page.reload()
 
-    await expect(page.getByText(comment)).toBeVisible({ timeout: 30000})
+    await expect(page.getByText(comment)).toBeVisible()
   })
 
   test('multiple comments can be added and all of them are shown', async ({ page }) => {

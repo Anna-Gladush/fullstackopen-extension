@@ -1,14 +1,7 @@
-import { useEffect } from "react";
 import { Link } from "react-router-dom";
-import { useBlogList, useBlogActions } from "../store/storeBlogs";
+import { useBlogList } from "../store/storeBlogs";
 const Blogs = () => {
   const blogs = useBlogList()
-  const { initialize } = useBlogActions()
-
-  useEffect(() => {
-    initialize()
-  }, [initialize]);
-
   return (
     <div>
       <h2>blogs</h2>
