@@ -5,17 +5,21 @@ const app = require("./app");
 
 const start = async () => {
   try {
-    await mongoose.connect(config.MONGODB_URI, { family: 4 })
-      .then(() => { logger.info("connected to MongoDB")})
+    await mongoose.connect(config.MONGODB_URI, {
+      family: 4
+    });
+
+    logger.info("connected to MongoDB");
+
     app.listen(config.PORT, () => {
       logger.info(`Server running on port ${config.PORT}`);
     });
-  } catch(error) {
-    logger.error("error connection to MongoDB:", error.message);
+
+  } catch (error) {
+    logger.error("Error connecting to MongoDB:", error);
+    process.exit(1);
   }
-}
+};
 
-start()
-  
-
+start();
 

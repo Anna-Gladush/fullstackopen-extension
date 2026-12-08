@@ -19,11 +19,15 @@ blogsRouter.get("/:id", async (req, res) => {
 blogsRouter.post("/:id/comments", async (req, res) => {
   const { comment } = req.body
   const blog = await Blog.findById(req.params.id);
+
+  if (!blog) {
+    return res.status(404).end()
+  }
   if (!blog.comments) {
     blog.comments = []
   }
   blog.comments = blog.comments.concat(comment)
-  await blog.save(blog);
+  await blog.save();
 
   res.status(201).json(blog);
 });
