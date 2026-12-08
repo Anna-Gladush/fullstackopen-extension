@@ -12,7 +12,7 @@ import Users from "./components/Users"
 import User from "./components/User"
 
 import { useNotificationMessage } from "./store/storeNotification";
-import { useUserActions, useUserValue } from "./store/storeUser";
+import { useUserActions, useUserValue, useGetUserList } from "./store/storeUser";
 import { useBlogActions } from "./store/storeBlogs";
 
 const App = () => {
@@ -20,6 +20,8 @@ const App = () => {
   const user = useUserValue();
   const navigate = useNavigate();
   const { initialize } = useBlogActions()
+  const initializeUsers = useGetUserList()
+
 
   const { message } = useNotificationMessage()
   const { logout, userIsLoggedIn } = useUserActions()
@@ -34,13 +36,16 @@ const App = () => {
   };
 
   useEffect(() => {
-    const initializeApp = async () => {
-      await userIsLoggedIn()
-      await initialize()
-    }
+    userIsLoggedIn()
+  }, [userIsLoggedIn])
 
-    initializeApp()
-  }, [userIsLoggedIn, initialize]);
+  useEffect(() => {
+    initialize()
+  }, [initialize]);
+
+  useEffect(() => {
+    initializeUsers()
+  }, [initializeUsers])
 
   return (
     <Container>
@@ -81,68 +86,43 @@ const App = () => {
           </div>
         </Toolbar>
       </AppBar>
-      <div>
-        {message && <Notification />}
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <ErrorBoundary>
-                <Blogs />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/users"
-            element={
-              <ErrorBoundary>
-                <Users />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/blogs/:id"
-            element={
-              <ErrorBoundary>
-                <Blog />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/users"
-            element={
-              <ErrorBoundary>
-                <Users />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/users/:id"
-            element={
-              <ErrorBoundary>
-                <User />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/create"
-            element={
-              <ErrorBoundary>
-                <CreateBlog />
-              </ErrorBoundary>
-            }
-          />
-          <Route
-            path="/login"
-            element={
-              <ErrorBoundary>
-                <Login />
-              </ErrorBoundary>
-            }
-          />
-          <Route path="*" element={<h2>404 - Page not found</h2>} />
-        </Routes>
-      </div>
+      <ErrorBoundary>
+        <div>
+          {message && <Notification />}
+          <Routes>
+            <Route
+              path="/"
+              element={<Blogs />}
+            />
+            <Route
+              path="/users"
+              element={<Users />}
+            />
+            <Route
+              path="/blogs/:id"
+              element={<Blog />}
+            />
+            <Route
+              path="/users"
+              element={<Users />}
+            />
+            <Route
+              path="/users/:id"
+              element={<User />}
+            />
+            <Route
+              path="/create"
+              element={<CreateBlog />}
+            />
+            <Route
+              path="/login"
+              element={<Login />}
+            />
+            <Route path="*" element={<h2>404 - Page not found</h2>} />
+          </Routes>
+        </div>
+      </ErrorBoundary>
+
     </Container>
   );
 };

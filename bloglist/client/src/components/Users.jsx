@@ -1,15 +1,10 @@
-import { useEffect } from "react"
-import { useUserList, useGetUserList } from "../store/storeUser"
+import { useUserList } from "../store/storeUser"
 import { TableContainer, Table, TableHead, TableBody, TableRow, TableCell, Paper } from "@mui/material";
 import { Link } from "react-router-dom";
 
 const Users = () => {
   const users = useUserList()
-  const initialize = useGetUserList()
 
-  useEffect(() => {
-    initialize()
-  }, [initialize])
   return (
     <>
       <h2>Users</h2>

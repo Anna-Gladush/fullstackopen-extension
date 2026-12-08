@@ -26,7 +26,7 @@ const Blog = () => {
   };
 
   if (!blog) {
-    throw new Error('No blog with this id');
+    return <Typography>Loading blog...</Typography>
   }
 
   return (
